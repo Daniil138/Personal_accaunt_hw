@@ -17,19 +17,31 @@ public static class RegistryExtension
     /// </summary>
     /// <param name="services"></param>
     /// <param name="configuration"></param>
+    /// <param name="apiOptions"></param>
     /// <returns></returns>
     public static IServiceCollection RegistryPersonalAccountData
     (
         this IServiceCollection services,
-        IConfiguration configuration
+        IConfiguration configuration,
+        ApiOptions apiOptions
     )
     {
-        services.AddSingleton< ICompanySettingsRepository, CompanySettingsRepository>();
+        services.AddSingleton<ICompanySettingsRepository, CompanySettingsRepository>();
 
-        var connectionString = "User ID=admin;Password=123456;Host=localhost;Port=5433;Database=personal_account;";
+        // Используем строку подключения из ApiOptions
+        var connectionString = apiOptions.PostgreConnection 
+            ?? throw new InvalidOperationException("PostgreConnection not configured");
+
         services.AddDbContext<PersonalAccountContext>(
-            x => x.UseNpgsql( connectionString )
+            x => x.UseNpgsql(connectionString)
         );
+
+        // Регистрируем репозитории
+        services.AddScoped<IJournalRowRepository, JournalRowRepository>();
+        services.AddScoped<IJournalRowBulkRepository, JournalRowBulkRepository>();
+
+        // Регистрируем IOptions для использования в сервисах
+        services.AddSingleton(apiOptions);
 
         return services;
     }

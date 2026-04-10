@@ -22,5 +22,5 @@ public interface ICompanySettingsRepository
     /// <param name="company"></param>
     /// <param name="token"></param>
     /// <returns></returns>
-    public Task<LoadingSettingsModel> LoadAsync(CompanyModel company, CancellationToken token);
+    public Task<LoadingSettingsModel?> LoadAsync(CompanyModel company, CancellationToken token);
 }

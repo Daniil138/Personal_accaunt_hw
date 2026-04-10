@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
+using PersonalAccount.Common.Core;
 using PersonalAccount.Data;
 using PersonalAccount.Data.Extensions;
 
@@ -29,8 +30,11 @@ public class DbContextTests
                     .AddJsonFile("appsettings.json");
 
         var configuration = builder.Build();
+        var apiOptions = configuration.GetSection(ApiOptions.SectionName).Get<ApiOptions>()
+            ?? throw new InvalidOperationException("ApiOptions not configured");
+            
         var services = new ServiceCollection()
-                     .RegistryPersonalAccountData( configuration );
+                     .RegistryPersonalAccountData(configuration, apiOptions);
 
         _provider = services.BuildServiceProvider();
     }

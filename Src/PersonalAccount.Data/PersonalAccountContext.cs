@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
 using PersonalAccount.Data.Models;
+using PersonalAccount.Domain.Models;
 
 namespace PersonalAccount.Data;
 
@@ -21,6 +22,8 @@ public partial class PersonalAccountContext : DbContext
     public virtual DbSet<Company> Companies { get; set; }
 
     public virtual DbSet<Emploee> Emploees { get; set; }
+
+    public virtual DbSet<JournalRow> JournalRows { get; set; }
 
     public virtual DbSet<LinksUserCompany> LinksUserCompanies { get; set; }
 
@@ -189,6 +192,35 @@ public partial class PersonalAccountContext : DbContext
                 .HasColumnName("id");
             entity.Property(e => e.Name).HasColumnName("name");
             entity.Property(e => e.Password).HasColumnName("password");
+        });
+
+        modelBuilder.Entity<JournalRow>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("journal_rows_pkey");
+
+            entity.ToTable("journal_rows");
+
+            entity.HasIndex(e => new { e.Code, e.CompanyId })
+                .IsUnique()
+                .HasDatabaseName("ix_journal_rows_code_company_id");
+
+            entity.Property(e => e.Id)
+                .HasColumnName("id");
+            entity.Property(e => e.Code).HasColumnName("code");
+            entity.Property(e => e.TypeCode).HasColumnName("type_code");
+            entity.Property(e => e.ReceiptNumber).HasColumnName("receipt_number");
+            entity.Property(e => e.ProductCode).HasColumnName("product_code");
+            entity.Property(e => e.NomenclatureName).HasColumnName("nomenclature_name");
+            entity.Property(e => e.CategoryCode).HasColumnName("category_code");
+            entity.Property(e => e.CategoryName).HasColumnName("category_name");
+            entity.Property(e => e.EmploeeCode).HasColumnName("emploee_code");
+            entity.Property(e => e.EmploeeName).HasColumnName("emploee_name");
+            entity.Property(e => e.Period).HasColumnName("period");
+            entity.Property(e => e.Quantity).HasColumnName("quantity");
+            entity.Property(e => e.Price).HasColumnName("price");
+            entity.Property(e => e.Discount).HasColumnName("discount");
+            entity.Property(e => e.CompanyId).HasColumnName("company_id");
+            entity.Property(e => e.CreatedAt).HasColumnName("created_at");
         });
 
         OnModelCreatingPartial(modelBuilder);

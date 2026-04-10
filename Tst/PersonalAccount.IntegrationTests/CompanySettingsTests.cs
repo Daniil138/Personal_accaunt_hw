@@ -30,8 +30,11 @@ public class CompanySettingsTests
                     .AddJsonFile("appsettings.json");
 
         var configuration = builder.Build();
+        var apiOptions = configuration.GetSection(ApiOptions.SectionName).Get<ApiOptions>()
+            ?? throw new InvalidOperationException("ApiOptions not configured");
+            
         var services = new ServiceCollection()
-                     .RegistryPersonalAccountData( configuration );
+                     .RegistryPersonalAccountData(configuration, apiOptions);
 
         _provider = services.BuildServiceProvider();
     }
