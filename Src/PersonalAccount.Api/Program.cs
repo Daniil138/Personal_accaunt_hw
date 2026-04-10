@@ -4,10 +4,10 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+using PersonalAccount.Api.Logics;
+using PersonalAccount.Common.Core;
 using PersonalAccount.Data.Extensions;
-
-
-var connectionString = "User ID=admin;Password=123456;Host=localhost;Port=5433;Database=personal_account;";
 
 // Настройки и построитель Web приложения
 var builder = WebApplication.CreateBuilder();
@@ -15,9 +15,17 @@ var configuration = new ConfigurationBuilder()
                     .AddJsonFile("appsettings.json")
                     .Build();
 
+// Регистрация IOptions
+builder.Services.Configure<ApiOptions>(configuration.GetSection(ApiOptions.SectionName));
+builder.Services.Configure<ConsoleOptions>(configuration.GetSection(ConsoleOptions.SectionName));
+
+// Получение строки подключения через IOptions
+var apiOptions = configuration.GetSection(ApiOptions.SectionName).Get<ApiOptions>()
+    ?? throw new InvalidOperationException("ApiOptions not configured");
+
 // Миграции
-var upgrader =  DeployChanges.To
-            .PostgresqlDatabase(  connectionString )
+var upgrader = DeployChanges.To
+            .PostgresqlDatabase(apiOptions.PostgreConnection)
             .WithScriptsEmbeddedInAssembly(Assembly.GetAssembly(typeof(PersonalAccount.Data.PersonalAccountDataMarker)))
             .LogToConsole()
             .Build();
@@ -30,10 +38,12 @@ if (!result.Successful)
     Console.ResetColor();
 }
 
-
-// Подключение сервисов
+// Подключение сервисов с пробросом IOptions
 builder.Services
-        .RegistryPersonalAccountData( configuration );
+        .RegistryPersonalAccountData(configuration, apiOptions);
+
+// Регистрация сервисов API
+builder.Services.AddScoped<ILoadingService, LoadingService>();
 
 // Настройки Web
 builder.Services.AddControllers();

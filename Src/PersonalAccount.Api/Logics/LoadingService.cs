@@ -8,13 +8,20 @@ namespace PersonalAccount.Api.Logics;
 
 public class LoadingService : ILoadingService
 {
-    private readonly  ICompanySettingsRepository _settingReposity;
+    private readonly ICompanySettingsRepository _settingReposity;
+    private readonly IJournalRowBulkRepository _journalRowBulkRepository;
   
-    public LoadingService( ICompanySettingsRepository settingsRepository)
-        => _settingReposity = settingsRepository;
+    public LoadingService(
+        ICompanySettingsRepository settingsRepository,
+        IJournalRowBulkRepository journalRowBulkRepository)
+    {
+        _settingReposity = settingsRepository;
+        _journalRowBulkRepository = journalRowBulkRepository;
+    }
+
     public bool Push(CompanyModel company, IEnumerable<JournalRowDto> transactions, CancellationToken token)
     {
-        // 1 Поучаем настройки
+        // 1 Получаем настройки
         var settings =  _settingReposity.LoadAsync( company, token ).Result
                         ?? new LoadingSettingsModel()
                         {
@@ -24,14 +31,22 @@ public class LoadingService : ILoadingService
         var firstTransaction = transactions.FirstOrDefault();
         if(firstTransaction is null) return false;
         
-        // Отбрасываем лишние
-        var innerTransactions = transactions.Where(x => x.Code >= settings.StartPosition);
+        // Отбрасываем лишние (старые) записи
+        var innerTransactions = transactions.Where(x => x.Code >= settings.StartPosition).ToList();
 
-        // Сохраняем 
+        if (!innerTransactions.Any())
+        {
+            Console.WriteLine("Новых транзакций для загрузки нет");
+            return true;
+        }
+
+        // Сохраняем в PostgreSQL через скоростной репозиторий (BulkInsert)
+        _journalRowBulkRepository.BulkSaveAsync(company, innerTransactions, token).Wait(token);
         
         // Обновляем настройки
         var lastCode = innerTransactions.OrderByDescending(x => x.Code).First().Code;
-        settings.StartPosition = lastCode;
+        settings.StartPosition = lastCode + 1;
+        settings.Owner = company; // Устанавливаем владельца
         var task = Task.Run( () =>  _settingReposity.SaveAsync( settings , token), token);
         Task.WaitAll( task );
     

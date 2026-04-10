@@ -1,5 +1,7 @@
 using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
 using PersonalAccount.Common.Core;
+using PersonalAccount.Data.Models;
 using PersonalAccount.Domain.Models;
 
 namespace PersonalAccount.Data.Logics;
@@ -25,15 +27,19 @@ public class CompanySettingsRepository : ICompanySettingsRepository
     /// <param name="company"></param>
     /// <param name="token"></param>
     /// <returns></returns>
-    public async Task<LoadingSettingsModel> LoadAsync(CompanyModel company, CancellationToken token)
+    public async Task<LoadingSettingsModel?> LoadAsync(CompanyModel company, CancellationToken token)
     {
-        var item = _context.Companies.FirstOrDefault(x => x.Id == company.Id)
-            ?? throw new InvalidDataException($"Не найдена организация по коду {company.Id}!");
-        var json = !string.IsNullOrEmpty( item.LoadOptions ) ? item.LoadOptions
-            :  throw new InvalidDataException($"Организация по коду {company.Id} содержит некорретные данные по настройкам!");
+        var item = await _context.Companies.FirstOrDefaultAsync(x => x.Id == company.Id, token);
+        
+        // Если компания не найдена - возвращаем null
+        if (item == null)
+            return null;
+            
+        // Если настройки не установлены - возвращаем null
+        if (string.IsNullOrEmpty(item.LoadOptions))
+            return null;
 
-        var result = JsonSerializer.Deserialize< LoadingSettingsModel >(json)
-            ?? throw new InvalidDataException($"Организация по коду {company.Id} содержит некорретные данные по настройкам!");
+        var result = JsonSerializer.Deserialize<LoadingSettingsModel>(item.LoadOptions);
         return result;
     }
 
@@ -46,10 +52,17 @@ public class CompanySettingsRepository : ICompanySettingsRepository
     public async Task SaveAsync(LoadingSettingsModel setting, CancellationToken token)
     {
         var companyId = setting.Owner?.Id ?? throw new InvalidDataException("Невозможно сохранить настройки т.к. нет информации об организации!");
-        var company = _context.Companies.FirstOrDefault(x => x.Id == companyId)
-            ?? throw new InvalidDataException($"Не найдена организация по коду {companyId}!");
+        
+        var company = await _context.Companies.FirstOrDefaultAsync(x => x.Id == companyId, token);
+        
+        if (company == null)
+        {
+            // Создаём новую компанию
+            company = new Company { Id = companyId };
+            _context.Companies.Add(company);
+        }
 
-        var text =     JsonSerializer.Serialize(setting);
+        var text = JsonSerializer.Serialize(setting);
         company.LoadOptions = text;
         await _context.SaveChangesAsync(token);
    }

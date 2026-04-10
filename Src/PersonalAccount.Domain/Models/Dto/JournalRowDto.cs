@@ -32,16 +32,34 @@ public class JournalRowDto : IDto
     public long? ProductCode {get;set;}
 
     /// <summary>
+    /// Наименование номенклатуры.
+    /// </summary>
+    [DataRow("nomenclature_name")]
+    public string? NomenclatureName { get; set; }
+
+    /// <summary>
     /// Уникальный код категории продуктов.
     /// </summary>
     [DataRow("categoryid")]
     public long? CategoryCode {get;set;}
 
     /// <summary>
+    /// Наименование категории.
+    /// </summary>
+    [DataRow("category_name")]
+    public string? CategoryName { get; set; }
+
+    /// <summary>
     /// Код сотрудника.
     /// </summary>
     [DataRow("emploeeid")]
     public long? EmploeeCode {get;set;}
+
+    /// <summary>
+    /// ФИО сотрудника.
+    /// </summary>
+    [DataRow("emploee_name")]
+    public string? EmploeeName { get; set; }
 
     /// <summary>
     /// Дата время транзакции.
