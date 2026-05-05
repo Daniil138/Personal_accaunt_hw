@@ -11,6 +11,11 @@ public partial class Nomenclature
 
     public Guid? CategoryId { get; set; }
 
+    /// <summary>
+    /// Внешний идентификатор из клиентской системы (int).
+    /// </summary>
+    public long? ExternalId { get; set; }
+
     public virtual Category? Category { get; set; }
 
     public virtual ICollection<Transaction> Transactions { get; set; } = new List<Transaction>();

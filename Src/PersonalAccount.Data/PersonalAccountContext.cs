@@ -70,6 +70,9 @@ public partial class PersonalAccountContext : DbContext
                 .HasColumnName("id");
             entity.Property(e => e.CompanyId).HasColumnName("company_id");
             entity.Property(e => e.Name).HasColumnName("name");
+            entity.Property(e => e.ExternalId).HasColumnName("external_id");
+
+            entity.HasIndex(e => new { e.CompanyId, e.ExternalId }, "ix_categories_company_external").IsUnique();
 
             entity.HasOne(d => d.Company).WithMany(p => p.Categories)
                 .HasForeignKey(d => d.CompanyId)
@@ -107,6 +110,9 @@ public partial class PersonalAccountContext : DbContext
             entity.Property(e => e.CompanyId).HasColumnName("company_id");
             entity.Property(e => e.Name).HasColumnName("name");
             entity.Property(e => e.Phone).HasColumnName("phone");
+            entity.Property(e => e.ExternalId).HasColumnName("external_id");
+
+            entity.HasIndex(e => new { e.CompanyId, e.ExternalId }, "ix_emploees_company_external").IsUnique();
 
             entity.HasOne(d => d.Company).WithMany(p => p.Emploees)
                 .HasForeignKey(d => d.CompanyId)
@@ -174,6 +180,9 @@ public partial class PersonalAccountContext : DbContext
                 .HasColumnName("id");
             entity.Property(e => e.CategoryId).HasColumnName("category_id");
             entity.Property(e => e.Name).HasColumnName("name");
+            entity.Property(e => e.ExternalId).HasColumnName("external_id");
+
+            entity.HasIndex(e => new { e.CategoryId, e.ExternalId }, "ix_nomenclatures_category_external").IsUnique();
 
             entity.HasOne(d => d.Category).WithMany(p => p.Nomenclatures)
                 .HasForeignKey(d => d.CategoryId)
@@ -211,6 +220,7 @@ public partial class PersonalAccountContext : DbContext
                 .HasColumnName("discount");
             entity.Property(e => e.EmloeeId).HasColumnName("emloee_id");
             entity.Property(e => e.NomenclatureId).HasColumnName("nomenclature_id");
+            entity.Property(e => e.ExternalId).HasColumnName("external_id");
             entity.Property(e => e.Price)
                 .HasPrecision(15, 2)
                 .HasColumnName("price");
@@ -218,6 +228,9 @@ public partial class PersonalAccountContext : DbContext
                 .HasPrecision(15, 2)
                 .HasColumnName("quantity");
             entity.Property(e => e.TransactionType).HasColumnName("transaction_type");
+
+            entity.HasIndex(e => new { e.BranchId, e.ExternalId }, "ix_transactions_branch_external").IsUnique();
+
             entity.HasOne(d => d.Emloee).WithMany(p => p.Transactions)
                 .HasForeignKey(d => d.EmloeeId)
                 .HasConstraintName("transactions_emloee_id_fk");
@@ -225,6 +238,10 @@ public partial class PersonalAccountContext : DbContext
             entity.HasOne(d => d.Nomenclature).WithMany(p => p.Transactions)
                 .HasForeignKey(d => d.NomenclatureId)
                 .HasConstraintName("transactions_nomenclature_id_fk");
+
+            entity.HasOne(d => d.Branch).WithMany()
+                .HasForeignKey(d => d.BranchId)
+                .HasConstraintName("transactions_branch_id_fk");
         });
 
         modelBuilder.Entity<User>(entity =>

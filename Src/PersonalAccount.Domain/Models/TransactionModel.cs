@@ -33,6 +33,11 @@ public class TransactionModel : DomainModel
     public BranchModel Branch { get; set;} = null!;
 
     /// <summary>
+    /// Внешний идентификатор транзакции из клиентской системы (int).
+    /// </summary>
+    public long? ExternalId {get;set;}
+
+    /// <summary>
     /// Период операции.
     /// </summary>
     [Required]

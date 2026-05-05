@@ -15,6 +15,11 @@ public class CategoryModel : DomainModel
     public string Name { get; set; } = string.Empty;
 
     /// <summary>
+    /// Внешний идентификатор из клиентской системы (int).
+    /// </summary>
+    public long? ExternalId {get;set;}
+
+    /// <summary>
     /// Организация владелец категории.
     /// </summary>
     [Required]
