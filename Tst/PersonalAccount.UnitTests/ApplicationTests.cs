@@ -140,7 +140,6 @@ public class ApplicationTests
         // Проверка
         Assert.That(result == false);
         Assert.That(transaction.IsError == true);
-        Console.WriteLine(transaction.ErrorText);
     }
 
     /// <summary>
@@ -163,6 +162,15 @@ public class ApplicationTests
                 Name = "test", 
                 INN = "1234567890", 
                 Address = "90000, Ленинградская обл., Ломоносовский р-н, г. Ломоносов, ул. Советская, д. 12"
+            },
+            Branch = new BranchModel()
+            {
+                Name = "test", Owner = new CompanyModel()
+                {
+                    Name = "test", 
+                INN = "1234567890", 
+                Address = "90000, Ленинградская обл., Ломоносовский р-н, г. Ломоносов, ул. Советская, д. 12" 
+                }
             },
             Type = TransactionType.Sale,
             Quantuty = 1, Price = 1 , 

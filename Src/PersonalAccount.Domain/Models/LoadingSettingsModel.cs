@@ -9,15 +9,14 @@ namespace PersonalAccount.Domain.Models;
 public class LoadingSettingsModel : DomainModel
 {
     /// <summary>
-    /// Организация владелец категории.
+    /// Филиал владелец.
     /// </summary>
     [Required]
-    public CompanyModel Owner {get;set;} = null!;
+    public BranchModel Branch {get;set;} = null!;
 
     /// <summary>
     /// Описание настройки
     /// </summary>
-    [Required]
     [StringLength(255)]
     public string Description {get;set;} = string.Empty;
 

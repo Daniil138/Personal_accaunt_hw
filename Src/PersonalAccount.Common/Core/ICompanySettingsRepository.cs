@@ -1,4 +1,3 @@
-using System;
 using PersonalAccount.Domain.Models;
 
 namespace PersonalAccount.Common.Core;
@@ -12,6 +11,19 @@ public interface ICompanySettingsRepository
     /// Сохранить настройки
     /// </summary>
     /// <param name="setting"></param>
+    public void Save(LoadingSettingsModel setting);
+
+    /// <summary>
+    /// Загрузить настройки.
+    /// </summary>
+    /// <param name="branch"> Филиал </param>
+    /// <returns></returns>
+    public LoadingSettingsModel? Load(BranchModel branch);
+
+    /// <summary>
+    /// Сохранить настройки
+    /// </summary>
+    /// <param name="setting"></param>
     /// <param name="token"></param>
     /// <returns></returns>
     public Task SaveAsync(LoadingSettingsModel setting,  CancellationToken token);
@@ -19,8 +31,8 @@ public interface ICompanySettingsRepository
     /// <summary>
     /// Загрузить настройки
     /// </summary>
-    /// <param name="company"></param>
+    /// <param name="branch"> Филиал </param>
     /// <param name="token"></param>
     /// <returns></returns>
-    public Task<LoadingSettingsModel> LoadAsync(CompanyModel company, CancellationToken token);
+    public Task<LoadingSettingsModel?> LoadAsync(BranchModel branch, CancellationToken token);
 }

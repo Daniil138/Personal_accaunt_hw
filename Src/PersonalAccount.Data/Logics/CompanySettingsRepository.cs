@@ -18,39 +18,54 @@ public class CompanySettingsRepository : ICompanySettingsRepository
     /// <param name="context"> Контекст для работы с базой данных </param>
     public CompanySettingsRepository(PersonalAccountContext context) => _context = context;
 
+    /// <summary>
+    /// Загрузить настройки
+    /// </summary>
+    /// <param name="branch"> Филиал. </param>
+    /// <returns></returns>
+    public LoadingSettingsModel? Load(BranchModel branch)
+    {
+        var item = _context.Branches.FirstOrDefault(x => x.Id == branch.Id)
+            ?? throw new InvalidDataException($"Не найден филиал по коду {branch.Id}!");
+
+        if(string.IsNullOrEmpty( item.LoadOptions))  return null;  
+
+        var result = JsonSerializer.Deserialize< LoadingSettingsModel>(item.LoadOptions)
+            ?? throw new InvalidDataException($"Филиал по коду {branch.Id} содержит некорретные данные по настройкам!");
+        return result;
+    }
+
 
     /// <summary>
     /// Загрузить настройки
     /// </summary>
-    /// <param name="company"></param>
+    /// <param name="branch"> Филиал </param>
     /// <param name="token"></param>
     /// <returns></returns>
-    public async Task<LoadingSettingsModel> LoadAsync(CompanyModel company, CancellationToken token)
-    {
-        var item = _context.Companies.FirstOrDefault(x => x.Id == company.Id)
-            ?? throw new InvalidDataException($"Не найдена организация по коду {company.Id}!");
-        var json = !string.IsNullOrEmpty( item.LoadOptions ) ? item.LoadOptions
-            :  throw new InvalidDataException($"Организация по коду {company.Id} содержит некорретные данные по настройкам!");
+    public async Task<LoadingSettingsModel?> LoadAsync(BranchModel branch, CancellationToken token)
+        => await Task.Run( () => Load( branch ), token);
 
-        var result = JsonSerializer.Deserialize< LoadingSettingsModel >(json)
-            ?? throw new InvalidDataException($"Организация по коду {company.Id} содержит некорретные данные по настройкам!");
-        return result;
-    }
+    /// <summary>
+    /// Сохранить настройки
+    /// </summary>
+    /// <param name="setting"> Настройки </param>
+    /// <param name="token"></param>
+    /// <returns></returns>
+    public async Task SaveAsync(LoadingSettingsModel setting, CancellationToken token)
+        => await Task.Run( () => Save(setting), token);
 
     /// <summary>
     /// Сохранить настройки
     /// </summary>
     /// <param name="setting"></param>
-    /// <param name="token"></param>
-    /// <returns></returns>
-    public async Task SaveAsync(LoadingSettingsModel setting, CancellationToken token)
+    public void Save(LoadingSettingsModel setting)
     {
-        var companyId = setting.Owner?.Id ?? throw new InvalidDataException("Невозможно сохранить настройки т.к. нет информации об организации!");
-        var company = _context.Companies.FirstOrDefault(x => x.Id == companyId)
-            ?? throw new InvalidDataException($"Не найдена организация по коду {companyId}!");
+        var branchId = setting.Branch?.Id ?? throw new InvalidDataException("Невозможно сохранить настройки т.к. нет информации о филиале!");
+        var company = _context.Branches.FirstOrDefault(x => x.Id == branchId)
+            ?? throw new InvalidDataException($"Не найден филиал по коду {branchId}!");
 
         var text =     JsonSerializer.Serialize(setting);
         company.LoadOptions = text;
-        await _context.SaveChangesAsync(token);
-   }
+        _context.SaveChanges();
+    }
 }
