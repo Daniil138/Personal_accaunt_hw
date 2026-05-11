@@ -1,0 +1,45 @@
+@model BranchSettingsModel
+@{
+    ViewData["Title"] = "Настройки сохранены";
+    var settings = Model.Branch?.Settings;
+}
+
+<div class="container py-4">
+    <div class="alert alert-success d-flex align-items-center gap-3 shadow-sm" role="alert">
+        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" class="bi bi-check-circle-fill" viewBox="0 0 16 16">
+            <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
+        </svg>
+        <div><strong>@TempData["SuccessMessage"]</strong></div>
+    </div>
+
+    <div class="card shadow-sm mt-3">
+        <div class="card-header bg-success text-white">
+            <strong>Сохранённые параметры — филиал «@Model.Branch?.Name»</strong>
+        </div>
+        <div class="card-body">
+            <table class="table table-bordered table-sm mb-0">
+                <tbody>
+                    <tr>
+                        <th class="w-40 table-light">Код филиала</th>
+                        <td><code>@Model.Branch?.Id</code></td>
+                    </tr>
+                    <tr>
+                        <th class="table-light">Наименование</th>
+                        <td>@Model.Branch?.Name</td>
+                    </tr>
+                    <tr>
+                        <th class="table-light">Начальная позиция</th>
+                        <td>@settings?.StartPosition</td>
+                    </tr>
+                    <tr>
+                        <th class="table-light">Размер пачки</th>
+                        <td>@settings?.BatchSize</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer">
+            <a asp-action="Index" class="btn btn-primary">← Вернуться к настройкам</a>
+        </div>
+    </div>
+</div>

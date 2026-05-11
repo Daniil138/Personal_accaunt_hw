@@ -1,20 +1,13 @@
-using System;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using PersonalAccount.Domain.Models;
 
 namespace PersonalAccount.Web.Models;
 
-/// <summary>
-/// Модель данных для формы настроек.
-/// </summary>
 public class BranchSettingsModel
 {
-    /// <summary>
-    /// Список филиалов.
-    /// </summary>
-    public List<BranchModel> Branches { get; set; } = null!;
+    // Атрибут ValidateNever отключает проверку этого поля при отправке формы
+    [ValidateNever]
+    public List<BranchModel> Branches { get; set; } = new();
 
-    /// <summary>
-    /// Выбранный филиал.
-    /// </summary>
-    public BranchModel Branch { get; set; } = null!;
+    public BranchModel? Branch { get; set; }
 }

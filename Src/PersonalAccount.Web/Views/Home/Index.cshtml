@@ -1,56 +1,163 @@
-﻿@model BranchSettingsModel
+@model BranchSettingsModel
+@{
+    ViewData["Title"] = "Настройки загрузки данных";
+}
 
-<div class="container">
-    <form method="post" asp-action="SaveSettings">
+<div class="container py-4">
+    <h4 class="mb-4">
+        <i class="bi bi-sliders"></i> Настройки загрузки данных
+    </h4>
 
-        <div class="form-group">
-            <label class=" form-label">Филиал:</label>
-            <select class="form-select" asp-for="Branch.Id"
-                    asp-items="@(new SelectList(Model.Branches, "Id", "Name", Model.Branch?.Id))">
-                <option value="">-- Выберите филиал --</option>
-            </select>
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <strong>Ошибка сохранения:</strong>
+            <ul class="mb-0 mt-1">
+                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage))
+                {
+                    <li>@error</li>
+                }
+            </ul>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
+    }
 
+    <form method="post" asp-action="SaveSettings" id="settingsForm" novalidate>
+        @Html.AntiForgeryToken()
 
-        <div class="modal-body">
-
-            <div class="form-group">
-                <label class="form-label">Уникальный код:</label>
-                <input type="text" class="form-control" asp-for="Branch.Id" value="@(Model.Branch?.Id)" readonly />
+        <div class="card mb-4 shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <strong>1. Выберите филиал</strong>
             </div>
-
-            <div class="form-group">
-                <label class="form-label">Наименование:</label>
-                <input type="text" class="form-control" asp-for="Branch.Name" value="@(Model.Branch?.Name)" />
-            </div>
-
-            <div class="row">
-    
-                <div class="col-md-2">
-                    <div class="form-group">
-                        <label class="form-label">Начальная позиция:</label>
-                        <input type="text" class="form-control" asp-for="Branch.Settings.StartPosition"
-                               value="@(Model.Branch?.Settings?.StartPosition)" />
+            <div class="card-body">
+                <div class="row align-items-end">
+                    <div class="col-md-8">
+                        <label class="form-label fw-semibold" for="branchSelector">
+                            Филиал <span class="text-danger">*</span>
+                        </label>
+                        <select id="branchSelector" class="form-select" onchange="loadBranchSettings(this.value)">
+                            <option value="">-- Выберите филиал --</option>
+                            @foreach (var branch in Model.Branches)
+                            {
+                                <option value="@branch.Id">@branch.Name</option>
+                            }
+                        </select>
+                        <div id="branchError" class="text-danger small mt-1" style="display:none">
+                            Необходимо выбрать филиал.
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div id="branchInfoBlock" style="display:none">
+                            <label class="form-label fw-semibold">Код филиала</label>
+                            <input type="text" id="branchIdDisplay" class="form-control bg-light" readonly />
+                        </div>
                     </div>
                 </div>
+                <input type="hidden" asp-for="Branch.Id" id="hiddenBranchId" />
+                <input type="hidden" asp-for="Branch.Name" id="hiddenBranchName" />
+            </div>
+        </div>
 
-                <div class="col-md-2">
-                    <div class="form-group">
-                        <label class="form-label">Размер пачки:</label>
-                        <input type="text" class="form-control" asp-for="Branch.Settings.BatchSize"
-                               value="@(Model.Branch?.Settings?.BatchSize)" />
+        <div id="settingsPanel" style="display:none">
+            <div class="card shadow-sm">
+                <div class="card-header bg-secondary text-white">
+                    <strong>2. Параметры загрузки</strong>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-5">
+                            <label asp-for="Branch.Settings.StartPosition" class="form-label fw-semibold">
+                                Начальная позиция <span class="text-danger">*</span>
+                            </label>
+                            <input type="number" asp-for="Branch.Settings.StartPosition" id="fieldStartPosition" 
+                                   class="form-control" min="0" data-val="true" 
+                                   data-val-required="Поле «Начальная позиция» обязательно."
+                                   data-val-range="Значение должно быть ≥ 0." />
+                            <span asp-validation-for="Branch.Settings.StartPosition" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-5">
+                            <label asp-for="Branch.Settings.BatchSize" class="form-label fw-semibold">
+                                Размер пачки <span class="text-danger">*</span>
+                            </label>
+                            <input type="number" asp-for="Branch.Settings.BatchSize" id="fieldBatchSize" 
+                                   class="form-control" min="1" max="100000" data-val="true" 
+                                   data-val-required="Поле «Размер пачки» обязательно."
+                                   data-val-range="Допустимый диапазон: от 1 до 100 000." />
+                            <span asp-validation-for="Branch.Settings.BatchSize" class="text-danger small"></span>
+                        </div>
                     </div>
+
+                    <div id="ajaxSpinner" class="mt-3" style="display:none">
+                        <div class="spinner-border spinner-border-sm text-primary"></div>
+                        <span class="ms-2 text-muted small">Загрузка настроек…</span>
+                    </div>
+                    <div id="ajaxError" class="alert alert-warning mt-3" style="display:none"></div>
                 </div>
 
+                <div class="card-footer d-flex gap-2">
+                    <button type="submit" class="btn btn-primary" id="btnSave">
+                        <span class="spinner-border spinner-border-sm me-1" id="saveSpinner" style="display:none"></span>
+                        Сохранить
+                    </button>
+                    <button type="reset" class="btn btn-outline-secondary" onclick="resetForm()">Сбросить</button>
+                </div>
             </div>
-
         </div>
-
-        <div class="modal-footer">
-            <button type="submit" class="btn btn-primary">Изменить</button>
-            <button type="reset" class="btn btn-secondary">Сбросить</button>
-        </div>
-
     </form>
-
 </div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+    function loadBranchSettings(branchId) {
+        const panel = document.getElementById('settingsPanel');
+        const spinner = document.getElementById('ajaxSpinner');
+        const errBox = document.getElementById('ajaxError');
+        const branchErr = document.getElementById('branchError');
+
+        branchErr.style.display = 'none';
+        if (!branchId) { panel.style.display = 'none'; return; }
+
+        spinner.style.display = 'block';
+        errBox.style.display  = 'none';
+
+        fetch('/Home/GetBranchSettings?branchId=' + encodeURIComponent(branchId))
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('hiddenBranchId').value = data.branchId;
+                document.getElementById('hiddenBranchName').value = data.branchName;
+                document.getElementById('branchIdDisplay').value = data.branchId;
+                document.getElementById('branchInfoBlock').style.display = 'block';
+
+                document.getElementById('fieldStartPosition').value = data.startPosition ?? 0;
+                document.getElementById('fieldBatchSize').value = data.batchSize ?? 1000;
+
+                jQuery.validator && jQuery('#settingsForm').validate().resetForm();
+                panel.style.display = 'block';
+            })
+            .catch(err => {
+                errBox.textContent = 'Ошибка: ' + err.message;
+                errBox.style.display = 'block';
+                panel.style.display = 'none';
+            })
+            .finally(() => { spinner.style.display = 'none'; });
+    }
+
+    document.getElementById('settingsForm').addEventListener('submit', function (e) {
+        if (!document.getElementById('hiddenBranchId').value) {
+            e.preventDefault();
+            document.getElementById('branchError').style.display = 'block';
+            return;
+        }
+        document.getElementById('saveSpinner').style.display = 'inline-block';
+        document.getElementById('btnSave').disabled = true;
+    });
+
+    function resetForm() {
+        document.getElementById('branchSelector').value = '';
+        document.getElementById('branchInfoBlock').style.display = 'none';
+        document.getElementById('settingsPanel').style.display = 'none';
+    }
+    </script>
+}
