@@ -1,13 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
-
+ 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
-
+ 
   <ItemGroup>
     <ProjectReference Include="../PersonalAccount.Domain/PersonalAccount.Domain.csproj" />
+    <ProjectReference Include="../PersonalAccount.Data/PersonalAccount.Data.csproj" />
+    <ProjectReference Include="../PersonalAccount.Common/PersonalAccount.Common.csproj" />
   </ItemGroup>
-
+ 
 </Project>
+

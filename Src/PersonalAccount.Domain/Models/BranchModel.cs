@@ -19,5 +19,10 @@ public class BranchModel : DomainModel
     /// Организация владелец подразделения.
     /// </summary>
     [Required]
-    public CompanyModel Owner { get;set; } = null!;
+    public CompanyModel Owner { get;set; } = new();
+
+    /// <summary>
+    /// Текущие настройеи загрузки данных.
+    /// </summary>
+    public LoadingSettingsModel? Settings { get; set; }
 }
