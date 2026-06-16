@@ -13,6 +13,11 @@ public partial class Emploee
 
     public Guid? CompanyId { get; set; }
 
+    /// <summary>
+    /// Внешний идентификатор из клиентской системы (int).
+    /// </summary>
+    public long? ExternalId { get; set; }
+
     public virtual Company? Company { get; set; }
 
     public virtual ICollection<Transaction> Transactions { get; set; } = new List<Transaction>();

@@ -15,6 +15,11 @@ public class NomenclatureModel : DomainModel
     public string Name {get;set;} = string.Empty;
 
     /// <summary>
+    /// Внешний идентификатор из клиентской системы (int).
+    /// </summary>
+    public long? ExternalId {get;set;}
+
+    /// <summary>
     /// Категория.
     /// </summary>
     [Required]

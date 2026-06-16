@@ -22,6 +22,11 @@ public class EmploeeModel : DomainModel
     public string? Phone {get;set;}
 
     /// <summary>
+    /// Внешний идентификатор из клиентской системы (int).
+    /// </summary>
+    public long? ExternalId {get;set;}
+
+    /// <summary>
     /// Организация владелец категории.
     /// </summary>
     [Required]

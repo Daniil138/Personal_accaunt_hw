@@ -28,6 +28,15 @@ public static class RegistryExtension
         services.AddScoped< IWorkScheduleReportService, WorkScheduleReportService>();
         services.AddScoped< IServerRepository<JournalRowDto> , JournalWriteRepository >();
         services.AddScoped< ILoadingFromClientService, LoadingFromClientService>();
+
+        // Регистрация сервисов для раскладки журнала
+        services.AddScoped<IEntityExtractor, EntityExtractor>();
+        services.AddScoped<INormalizedWriteRepository, NormalizedWriteRepository>();
+        services.AddScoped<IJournalProcessingService, JournalProcessingService>();
+
+        // Фоновый сервис раскладки журнала
+        services.AddHostedService<BackgroundJournalService>();
+
         return services;
     }
 }
